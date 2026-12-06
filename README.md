@@ -10,3 +10,10 @@
 - Reading from disk
 - Implemented LBA to CHS conversion as int 13h expects disk locations in CHS
 - Error Handlers
+
+## Sun, 6 Dec 2026
+- Bootloader now finds and loads the kernel from the FAT12 disk and jumps to it
+- Reads the drive geometry from the BIOS and computes the root directory location from the BPB
+- Read the root directory into memory and searched its 32-byte entries for KERNEL.BIN
+- Loads the FAT and follows the kernel's cluster chain (12-bit FAT12 entries) to read it into memory
+- Jumps to the kernel at 0x2000:0000, which prints its own message

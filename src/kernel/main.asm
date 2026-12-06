@@ -1,52 +1,39 @@
-org 0x7C00
+org 0x0
 bits 16
-
-start:
-	jmp main
 
 %define ENDL 0x0D, 0x0A
 
+start:
+	;print message
+	mov si, message
+	call puts
+
+.halt:
+	cli
+	hlt
+
 puts:
-	; prints a string to screen
-	; ds:si points to string
+	;save registers we will modfy
 	push si
 	push ax
-	
+	push bx
+
 .loop:
-	lodsb		; loads next char in al
-	or al, al	; verify if next char is null
+	lodsb				; loads next character in al
+	or al, al			; verify if next character is null
 	jz .done
 
-	mov ah, 0x0e
-	mov bh, 0
-	int 0x10
+	mov ah, 0x0E		; call bios interrupt
+	mov bh, 0 			; set page number to 0
+	int 0x10 			
+
 	jmp .loop
-	
+
 .done:
+	pop bx
 	pop ax
 	pop si
 	ret
 	
-main:
-
-	; data segments setup
-	mov ax, 0 			; can't write to ds/es directly
-	mov ds, ax
-	mov es, ax
-
-	mov ss, ax
-	mov sp, 0x7C00		; stack
-	; print message
-	mov si, message
-	call puts
-
 	
-	hlt
-
-.halt:
-	jmp .halt
-
-message: db 'Hello linux!', ENDL,  0
-
-times 510-($-$$) db 0
-dw 0AA55h
+message: db 'Hello world!', ENDL,  0
