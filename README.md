@@ -7,13 +7,20 @@
 - Prints a string to the screen.
 
 ## Sat, 5 Dec 2026
-- Reading from disk
-- Implemented LBA to CHS conversion as int 13h expects disk locations in CHS
-- Error Handlers
+- Reading from disk.
+- Implemented LBA to CHS conversion as int 13h expects disk locations in CHS.
+- Error Handlers.
 
 ## Sun, 6 Dec 2026
-- Bootloader now finds and loads the kernel from the FAT12 disk and jumps to it
-- Reads the drive geometry from the BIOS and computes the root directory location from the BPB
-- Read the root directory into memory and searched its 32-byte entries for KERNEL.BIN
-- Loads the FAT and follows the kernel's cluster chain (12-bit FAT12 entries) to read it into memory
-- Jumps to the kernel at 0x2000:0000, which prints its own message
+- Bootloader now finds and loads the kernel from the FAT12 disk and jumps to it.
+- Reads the drive geometry from the BIOS and computes the root directory location from the BPB.
+- Read the root directory into memory and searched its 32-byte entries for KERNEL.BIN.
+- Loads the FAT and follows the kernel's cluster chain (12-bit FAT12 entries) to read it into memory.
+- Jumps to the kernel at 0x2000:0000, which prints its own message.
+
+## Tue, 8 Dec 2026 
+- Split bootloader into two stages due to increasing complexity.
+- Integrating a C compiler: open watcom v2.
+- Wrote the linker script.
+- Created the entry point.
+- Implementing screen output: stdio.h (putc() and puts()) and stdint.h. 

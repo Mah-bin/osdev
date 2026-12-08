@@ -104,30 +104,30 @@ start:
 	xor bx, bx
 	mov di, buffer
 	
-.search_kernel:
-	mov si, file_kernel_bin
+.search_stage2:
+	mov si, file_stage2_bin
 	mov cx, 11
 	push di
 	repe cmpsb										; compare two string bytes in memory at ds:si and es:di
 													; si and di are incr or decr on dir flag = 0 or 1
 													; repe = repeat string instr while operands are equal or until cx=0
 	pop di
-	je .found_kernel
+	je .found_stage2
 
 	add di, 32
 	inc bx
 	cmp bx, [bdb_dir_entries_count]
-	jl .search_kernel
+	jl .search_stage2
 
 	; kernel not found
-	jmp kernel_not_found_error
+	jmp stage2_not_found_error
 
 	
-.found_kernel:
+.found_stage2:
 
 	; di should have the address to the entry
 	mov ax, [di+26]	
-	mov [kernel_cluster], ax
+	mov [stage2_cluster], ax
 
 	; load FAT from disk into memory
 	mov ax, [bdb_reserved_sectors]
@@ -137,13 +137,13 @@ start:
 	call disk_read
 
 	; read kernel and process FAT chain
-	mov bx, KERNEL_LOAD_SEGMENT
+	mov bx, STAGE2_LOAD_SEGMENT
 	mov es, bx
-	mov bx, KERNEL_LOAD_OFFSET
+	mov bx, STAGE2_LOAD_OFFSET
 
-.load_kernel_loop:
+.load_stage2_loop:
 	; LBA = (cluster - 2) * sectors_per_cluster + data_region_lba
-	mov ax, [kernel_cluster]
+	mov ax, [stage2_cluster]
 	sub ax, 2
 	xor ch, ch
 	mov cl, [bdb_sectors_per_cluster]
@@ -161,7 +161,7 @@ start:
 	add bx, ax
 
 	; next cluster: FAT12 entry at byte offset cluster * 3 / 2
-	mov ax, [kernel_cluster]
+	mov ax, [stage2_cluster]
 	mov cx, 3
 	mul cx
 	mov cx, 2
@@ -182,15 +182,15 @@ start:
 .next_cluster:
 	cmp ax, 0x0FF8                  ; 0xFF8 and above = end of chain
 	jae .read_finish
-	mov [kernel_cluster], ax
-	jmp .load_kernel_loop
+	mov [stage2_cluster], ax
+	jmp .load_stage2_loop
 
 .read_finish:
 	mov dl, [ebr_drive_number]
-	mov ax, KERNEL_LOAD_SEGMENT
+	mov ax, STAGE2_LOAD_SEGMENT
 	mov ds, ax
 	mov es, ax
-	jmp KERNEL_LOAD_SEGMENT:KERNEL_LOAD_OFFSET
+	jmp STAGE2_LOAD_SEGMENT:STAGE2_LOAD_OFFSET
 
 ;
 ; Error handlers
@@ -201,8 +201,8 @@ floppy_error:
 	call puts
 	jmp wait_key_and_reboot
 
-kernel_not_found_error:
-	mov si, msg_kernel_not_found
+stage2_not_found_error:
+	mov si, msg_stage2_not_found
 	call puts
 	jmp wait_key_and_reboot
 
@@ -307,13 +307,13 @@ disk_reset:
 		
 msg_load:			 	db 'Loading...', ENDL,  0
 msg_read_failed:	 	db 'Disk error', ENDL, 0	
-msg_kernel_not_found:	db 'No KERNEL.BIN', ENDL, 0
-file_kernel_bin:		db 'KERNEL  BIN'
-kernel_cluster:			dw 0
+msg_stage2_not_found:	db 'No STAGE2.BIN', ENDL, 0
+file_stage2_bin:		db 'STAGE2  BIN'
+stage2_cluster:			dw 0
 data_region_lba:		dw 0
 
-KERNEL_LOAD_SEGMENT		equ 0x2000
-KERNEL_LOAD_OFFSET		equ 0
+STAGE2_LOAD_SEGMENT		equ 0x2000
+STAGE2_LOAD_OFFSET		equ 0
 
 
 times 510-($-$$) db 0
