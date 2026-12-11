@@ -119,7 +119,7 @@ start:
 	cmp bx, [bdb_dir_entries_count]
 	jl .search_stage2
 
-	; kernel not found
+	; stage2 not found
 	jmp stage2_not_found_error
 
 	
@@ -136,7 +136,7 @@ start:
 	mov dl, [ebr_drive_number]
 	call disk_read
 
-	; read kernel and process FAT chain
+	; read stage2 and process FAT chain
 	mov bx, STAGE2_LOAD_SEGMENT
 	mov es, bx
 	mov bx, STAGE2_LOAD_OFFSET

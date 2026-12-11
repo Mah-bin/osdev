@@ -22,7 +22,7 @@ void keyboard_handler_main(void)
     uint8_t status = read_port(0x64);
     if (status & 0x01) {
         uint8_t scancode = read_port(0x60);
-        if (!(scancode & 0x80) && scancode < 128) {
+        if (!(scancode & 0x80)) {
             char c = scancode_map[scancode];
             if (c)
                 vga_putc(c);
