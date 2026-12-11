@@ -27,7 +27,7 @@ ebr_drive_number:			db 0 				; 0x00 floppy, 0x80 hdd
 							db 0 				; reserved
 ebr_signature:				db 29h
 ebr_volume_id:				db 12h, 34h, 56h, 78h
-ebr_volume_label:			db 'NANOBYTE OS'
+ebr_volume_label:			db 'STEELBALLOS'
 ebr_system_id:				db 'FAT12   '
 
 	

@@ -80,3 +80,80 @@ _x86_div64_32:
 	mov sp, bp
 	pop bp
 	ret
+
+;
+; uint8_t _cdecl x86_inb(uint16_t port);
+;
+global _x86_inb
+_x86_inb:
+	push bp
+	mov bp, sp
+
+	mov dx, [bp + 4]		; port number
+	xor ax, ax
+	in al, dx			; result returned in al
+
+	mov sp, bp
+	pop bp
+	ret
+
+;
+; void _cdecl x86_outb(uint16_t port, uint8_t value);
+;
+global _x86_outb
+_x86_outb:
+	push bp
+	mov bp, sp
+
+	mov dx, [bp + 4]		; port number
+	mov al, [bp + 6]		; value to write
+	out dx, al
+
+	mov sp, bp
+	pop bp
+	ret
+
+;
+; uint16_t _cdecl x86_GetDS(void);
+;
+global _x86_GetDS
+_x86_GetDS:
+	mov ax, ds
+	ret
+
+;
+; int _cdecl x86_Disk_Read(uint8_t drive, uint16_t cylinder, uint16_t sector,
+;                          uint16_t head, uint8_t count, uint16_t seg, uint16_t off);
+;
+global _x86_Disk_Read
+_x86_Disk_Read:
+	push bp
+	mov bp, sp
+	push bx
+	push es
+
+	mov dl, [bp + 4]		; drive
+	mov ch, [bp + 6]		; cylinder (low 8 bits)
+	mov cl, [bp + 7]		; cylinder (high 2 bits)
+	shl cl, 6
+	mov al, [bp + 8]		; sector (1-based)
+	and al, 0x3F
+	or  cl, al
+	mov dh, [bp + 10]		; head
+	mov al, [bp + 12]		; sector count
+	mov es, [bp + 14]		; destination segment
+	mov bx, [bp + 16]		; destination offset
+
+	mov ah, 0x02
+	stc
+	int 0x13
+
+	mov ax, 1
+	jnc .done
+	xor ax, ax
+.done:
+	pop es
+	pop bx
+	mov sp, bp
+	pop bp
+	ret

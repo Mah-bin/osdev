@@ -27,3 +27,10 @@
 
 ## Fri, 11 Dec 2026
 - Implemented printf().
+- Added low-level port I/O wrappers in assembly.
+- Implemented a FAT12 loader in C
+- Transitioned from 16-bit Real Mode to 32-bit Protected Mode.
+- Implemented a direct VGA text-mode screen driver.
+- Ported stdio.h (putc(), puts(), printf()) to the 32-bit kernel on top of the VGA driver.
+- Set up the 256-entry IDT.
+- Implemented an interrupt-driven PS/2 keyboard driver.
