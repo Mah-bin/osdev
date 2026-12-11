@@ -24,3 +24,6 @@
 - Wrote the linker script.
 - Created the entry point.
 - Implementing screen output: stdio.h (putc() and puts()) and stdint.h. 
+
+## Fri, 11 Dec 2026
+- Implemented printf().
