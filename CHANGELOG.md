@@ -1,4 +1,4 @@
-# Creating an OS on my own
+# NOTES
 
 ## Wed, 2 Dec 2026
 - Assmebled bootloader and kernel.
